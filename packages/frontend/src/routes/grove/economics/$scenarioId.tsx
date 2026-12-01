@@ -206,7 +206,7 @@ function EconomicScenario() {
                                 })
                               }
                             />
-                            {f.name} {f.size ? <span class="opacity-60">({Number(f.size).toFixed(1)} ha)</span> : null}
+                            {f.name} {f.size ? <span class="opacity-60">({(Number(f.size) / 10000).toFixed(1)} ha)</span> : null}
                           </label>
                         </td>
                         <td class="py-1 pr-3">
