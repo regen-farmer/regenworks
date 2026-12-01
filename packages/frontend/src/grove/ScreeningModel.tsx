@@ -373,7 +373,7 @@ export function ScreeningModel(props: { projectId?: string; scenarioId?: string;
         <Show when={props.projectId}>
           <Show when={fields()?.fields.length} fallback={<span class="text-sm opacity-70">{fields.loading ? "Loading fields…" : "Link a farm with drawn fields to this project to screen them."}</span>}>
             <select class="p-1 rounded-sm border border-zinc-300 dark:border-slate-600 bg-transparent text-sm" value={fieldId()} onChange={(e) => setFieldId(e.currentTarget.value)}>
-              <For each={fields()!.fields}>{(f) => <option value={f._id}>{f.name}{f.size ? ` (${Number(f.size).toFixed(1)} ha)` : ""}</option>}</For>
+              <For each={fields()!.fields}>{(f) => <option value={f._id}>{f.name}{f.size ? ` (${(Number(f.size) / 10000).toFixed(1)} ha)` : ""}</option>}</For>
             </select>
             <select class="p-1 rounded-sm border border-zinc-300 dark:border-slate-600 bg-transparent text-sm" value={group()} onChange={(e) => setGroup(e.currentTarget.value as any)}>
               <For each={Object.entries(GROUPS)}>{([k, [label]]) => <option value={k}>{label}</option>}</For>
