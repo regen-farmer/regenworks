@@ -23,6 +23,7 @@ function drawSystemDesign(map: MLMap, systemLayout: ISystemBasedLayout, show3D?:
       "headland-intersection-points",
       "treeRowLines",
       "row-labels",
+      "trees", // the plant circles (one layer for all species since #310)
     ];
 
     // Remove all static 2D layers
