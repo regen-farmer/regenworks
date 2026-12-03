@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import { MaptilerNavigationControl } from "@maptiler/sdk";
 import { generateLayout } from "~/util/layoutService.ts";
+import { isServer } from "~/util/platform.ts";
 import type { ISystemBasedLayout } from "@rw/modelling/layout-turf-js/types/system-based-layout.ts";
 import { Link, useParams, createFileRoute } from "@tanstack/solid-router";
 import { bbox, helpers as turf } from "@turf/turf";
@@ -130,8 +131,10 @@ const FarmScenarioPreview: Component = () => {
   });
 
   // Fetch all field and scenario data
+  // Fields and their layouts are worked out in the browser only: during SSR the WASM
+  // layout engine can't load, and the server's layout-less result would be kept.
   const [fieldsData] = createResource(
-    () => configData(),
+    () => (!isServer() && configData()) || undefined,
     async (config) => {
       if (!config || !config.isPublic) return [];
 

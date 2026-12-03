@@ -3,6 +3,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 
 import type { ProjectDocument } from "@rw/db/schemas/project.ts";
 import { generateLayout } from "~/util/layoutService.ts";
+import { isServer } from "~/util/platform.ts";
 import type { ISystemBasedLayout } from "@rw/modelling/layout-turf-js/types/system-based-layout.ts";
 import { useParams, createFileRoute } from "@tanstack/solid-router";
 import {
@@ -50,16 +51,28 @@ const RouteDesignPreview: Component = () => {
     },
   );
 
+  // The layout runs in the browser only. On the server (SSR) the WASM layout engine
+  // can't load its .wasm file, and a failed server layout blanked the whole page on
+  // hydration. A layout error is shown as a message instead of breaking the page.
+  const [layoutError, setLayoutError] = createSignal<string>();
   const [systemLayout] = createResource(
-    () => scenarioData(),
+    () => (!isServer() && scenarioData()) || undefined,
     async (data) => {
-      if (data) {
-        return generateLayout(
+      if (!data.project.systemdesign) {
+        setLayoutError("This scenario has no design yet.");
+        return undefined;
+      }
+      try {
+        setLayoutError(undefined);
+        return (await generateLayout(
           data.project.systemdesign,
           data.project.layer.geometry,
-        ) as Promise<ISystemBasedLayout>;
+        )) as ISystemBasedLayout;
+      } catch (err) {
+        console.error("Scenario preview: layout failed", err);
+        setLayoutError(`The layout couldn't be drawn: ${(err as Error)?.message ?? err}`);
+        return undefined;
       }
-      return undefined;
     },
   );
 
@@ -230,7 +243,9 @@ const RouteDesignPreview: Component = () => {
             when={scenarioData() && systemLayout() && species()}
             fallback={
               <div class="absolute inset-0 flex items-center justify-center bg-black/20">
-                <div class="bg-white dark:bg-gray-800 px-4 py-2 rounded shadow">Loading...</div>
+                <div class="bg-white dark:bg-gray-800 px-4 py-2 rounded shadow">
+                  {layoutError() ?? "Loading..."}
+                </div>
               </div>
             }
           >
