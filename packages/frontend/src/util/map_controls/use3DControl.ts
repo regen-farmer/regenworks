@@ -81,6 +81,68 @@ class Show3DControl implements maplibregl.IControl {
   }
 }
 
+// Generic models by plant form, for species without their own model.
+const models: Record<string, { path: string; sizeScale: number }> = {
+  giantherb: { path: "/3dmodels/giantherb/giantherb.glb", sizeScale: 1 * 1.4 * 0.5 },
+  palm: { path: "/3dmodels/palm/palm2.glb", sizeScale: 0.5 * 1.4 },
+  shrub: { path: "/3dmodels/shrub/bush_1_-_low_poly.glb", sizeScale: 0.003 * 1.4 },
+  succulent: { path: "/3dmodels/succulent/succulent.glb", sizeScale: 1 * 1.4 * 1.3 },
+  tree: { path: "/3dmodels/tree/smallsinglecentered.glb", sizeScale: 0.003 * 1.4 },
+  conifer: { path: "/3dmodels/conifer/conifer.glb", sizeScale: 0.8 * 1.4 * 0.8 },
+};
+
+/** Species models made in Blender (scripts/blender/species_models.py): slug -> Latin names. */
+type SpeciesModels = Record<string, { latin: string[]; common?: string[]; height: number; width: number }>;
+const [speciesModels, setSpeciesModels] = createSignal<SpeciesModels>({});
+let speciesModelsRequested = false;
+function loadSpeciesModels() {
+  if (speciesModelsRequested || typeof window === "undefined") return;
+  speciesModelsRequested = true;
+  fetch("/3dmodels/species/index.json")
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((m) => setSpeciesModels(m))
+    .catch(() => {});
+}
+
+/**
+ * The species model for a species: exact "Genus species" first, then a genus-only
+ * entry, then the common name (e.g. "Black chokeberries" -> aronia).
+ */
+export function speciesModelFor(
+  sp: { genus?: string; species?: string; nameCommon?: string },
+  index: SpeciesModels,
+): string | undefined {
+  const norm = (x: string) => x.toLowerCase().replace(/[×]/g, "x").replace(/\s+/g, " ").trim();
+  const genus = norm(sp.genus ?? "");
+  const full = norm(`${sp.genus ?? ""} ${sp.species ?? ""}`);
+  const common = norm(sp.nameCommon ?? "");
+  let byGenus: string | undefined;
+  let byCommon: string | undefined;
+  let byCommonLength = 0;
+  for (const [slug, m] of Object.entries(index)) {
+    for (const latin of m.latin.map(norm)) {
+      if (genus && latin === full) return slug;
+      if (genus && latin === genus && !byGenus) byGenus = slug;
+    }
+    for (const c of (m.common ?? []).map(norm)) {
+      // whole words only, longest match wins ("sweet chestnut" over "chestnut")
+      const re = new RegExp(`(^|[^a-zæøå])${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`);
+      if (common && re.test(common) && c.length > byCommonLength) {
+        byCommon = slug;
+        byCommonLength = c.length;
+      }
+    }
+  }
+  return byGenus ?? byCommon;
+}
+
+/** A stable 0..1 number per plant position, for turning and sizing plants a little differently. */
+function jitter(d: { point: Feature<Point, GeoJsonProperties> }, salt: number) {
+  const [x, y] = d.point.geometry.coordinates;
+  const v = Math.sin(x * 12.9898e3 + y * 78.233e3 + salt * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+}
+
 export type layoutData = {
   treeRowLines: any;
   groundCoverAreas: any;
@@ -104,6 +166,7 @@ export function use3DControl(
   species: Resource<speciesData | undefined> | Accessor<speciesData | undefined>,
 ) {
   const [show3D, setShow3D] = createSignal(false);
+  loadSpeciesModels();
 
   // Create a control with a callback that triggers when toggled
   const control = new Show3DControl(show3D, setShow3D, () => {
@@ -139,102 +202,51 @@ export function use3DControl(
 
       //   console.log("treeAssetArray", layoutData()?.treeMarkerArray);
 
-      const correctTreeAssetArray: TreeAsset[] = layoutData()?.treeMarkerArray!.filter(
-        (entry: TreeAsset) => {
-          if (entry.species) {
-            const speciesKey =
-              typeof entry.species === "object" ? (entry.species as any)._id : entry.species;
-            const cultivar = species()?.speciesById.get(speciesKey);
-            return cultivar.form !== undefined;
-          }
-
-          return false;
-        },
-      );
-
-      const assetFormArrays = correctTreeAssetArray.reduce(
-        (acc: Record<string, TreeAsset[]>, entry) => {
-          const speciesKey2 =
-            typeof entry.species === "object" ? (entry.species as any)._id : entry.species;
-          const cultivar = species()?.speciesById.get(speciesKey2);
-
-          let groupKey = cultivar?.form ?? "palm";
-          if (cultivar?.family === "pinaceae") {
-            groupKey = "conifer";
-          }
-
-          if (!acc[groupKey]) acc[groupKey] = [];
-          acc[groupKey].push(entry);
-          return acc;
-        },
-        {},
-      );
-
-      const models: any = {
-        giantherb: {
-          path: "/3dmodels/giantherb/giantherb.glb",
-          sizeScale: 1 * 1.4 * 0.5,
-        },
-        palm: {
-          path: "/3dmodels/palm/palm2.glb",
-          sizeScale: 0.5 * 1.4,
-        },
-        shrub: {
-          path: "/3dmodels/shrub/bush_1_-_low_poly.glb",
-          sizeScale: 0.003 * 1.4,
-        },
-        succulent: {
-          path: "/3dmodels/succulent/succulent.glb",
-          sizeScale: 1 * 1.4 * 1.3,
-        },
-        tree: {
-          path: "/3dmodels/tree/smallsinglecentered.glb",
-          sizeScale: 0.003 * 1.4,
-        },
-        conifer: {
-          path: "/3dmodels/conifer/conifer.glb",
-          sizeScale: 0.8 * 1.4 * 0.8,
-        },
+      const speciesOf = (entry: TreeAsset) => {
+        const key = typeof entry.species === "object" ? (entry.species as any)?._id : entry.species;
+        return key ? species()?.speciesById.get(key) : undefined;
       };
 
+      // One group per model: a species model (by Latin name) where there is one,
+      // otherwise the generic model for the plant's form.
+      const groups: Record<string, TreeAsset[]> = {};
+      for (const entry of layoutData()?.treeMarkerArray ?? []) {
+        const sp = speciesOf(entry as TreeAsset);
+        if (!sp) continue;
+        const slug = speciesModelFor(sp, speciesModels());
+        let key = slug ? `species:${slug}` : sp.family === "pinaceae" ? "conifer" : sp.form || "tree";
+        if (!slug && (!models[key] || key === "grass")) key = "tree";
+        (groups[key] ??= []).push(entry as TreeAsset);
+      }
+
       const Layers3D: any[] = [];
-
-      Object.entries(assetFormArrays).forEach(([key, value]) => {
-        let newKey = key;
-
-        if (!newKey || newKey === "grass") {
-          newKey = "tree";
-        }
-
+      for (const [key, value] of Object.entries(groups)) {
+        const slug = key.startsWith("species:") ? key.slice(8) : undefined;
         Layers3D.push(
           new ScenegraphLayer({
-            id: `scenegraph-layer-${newKey}`,
+            id: `scenegraph-layer-${key}`,
             data: value,
             // @ts-ignore
-            scenegraph: models[newKey].path,
+            scenegraph: slug ? `/3dmodels/species/${slug}.glb` : models[key].path,
             getPosition: (d: TreeAsset) => d.point.geometry.coordinates as unknown as any,
-            getOrientation: [0, 0, 90],
-            _animations: {
-              "*": { speed: 5 },
-            },
-
-            sizeScale: models[newKey].sizeScale,
-            // getScale: (d: TreeAsset) =>{
-            // 	let scale = (Math.random()-0.5)*0.4;
-            // 	return [1+scale, 1+scale, 1+scale]
-            // },
+            // species models are in metres, Y up; each plant turned and sized a little
+            // differently (stable per position) so rows don't look stamped
+            getOrientation: slug ? (d: TreeAsset) => [0, jitter(d, 1) * 360, 90] : [0, 0, 90],
+            getScale: slug
+              ? (d: TreeAsset) => {
+                  const k = 0.88 + jitter(d, 2) * 0.24;
+                  return [k, k, k];
+                }
+              : [1, 1, 1],
+            sizeScale: slug ? 1 : models[key].sizeScale,
             _lighting: "pbr",
             loadOptions: {
-              imagebitmap: {
-                premultiplyAlpha: "none",
-              },
-              image: {
-                decode: true,
-              },
+              imagebitmap: { premultiplyAlpha: "none" },
+              image: { decode: true },
             },
           }),
         );
-      });
+      }
 
       deckOverlay.setProps({
         layers: Layers3D,
