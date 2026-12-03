@@ -1,0 +1,311 @@
+{
+ "walnut": {
+  "latin": [
+   "Juglans regia"
+  ],
+  "common": [
+   "walnut",
+   "valn\u00f8d"
+  ],
+  "height": 12,
+  "width": 10
+ },
+ "heartnut": {
+  "latin": [
+   "Juglans ailantifolia"
+  ],
+  "common": [
+   "heartnut"
+  ],
+  "height": 9,
+  "width": 8
+ },
+ "sweet-chestnut": {
+  "latin": [
+   "Castanea sativa"
+  ],
+  "common": [
+   "sweet chestnut",
+   "\u00e6gte kastanje"
+  ],
+  "height": 12,
+  "width": 10
+ },
+ "euro-japanese-chestnut": {
+  "latin": [
+   "Castanea"
+  ],
+  "common": [
+   "euro-japanese",
+   "chestnut hybrid"
+  ],
+  "height": 9,
+  "width": 8
+ },
+ "oak": {
+  "latin": [
+   "Quercus robur",
+   "Quercus petraea",
+   "Quercus"
+  ],
+  "common": [
+   "oak"
+  ],
+  "height": 15,
+  "width": 12
+ },
+ "black-alder": {
+  "latin": [
+   "Alnus glutinosa",
+   "Alnus"
+  ],
+  "common": [
+   "alder",
+   "r\u00f8del"
+  ],
+  "height": 15,
+  "width": 7
+ },
+ "mulberry": {
+  "latin": [
+   "Morus alba",
+   "Morus nigra",
+   "Morus"
+  ],
+  "common": [
+   "mulberry",
+   "morb\u00e6r"
+  ],
+  "height": 7,
+  "width": 7
+ },
+ "apple": {
+  "latin": [
+   "Malus domestica",
+   "Malus"
+  ],
+  "common": [
+   "apple",
+   "\u00e6ble"
+  ],
+  "height": 4,
+  "width": 3.5
+ },
+ "pear": {
+  "latin": [
+   "Pyrus communis",
+   "Pyrus"
+  ],
+  "common": [
+   "pear",
+   "p\u00e6re"
+  ],
+  "height": 5,
+  "width": 3.5
+ },
+ "plum": {
+  "latin": [
+   "Prunus domestica"
+  ],
+  "common": [
+   "plum",
+   "blomme"
+  ],
+  "height": 4.5,
+  "width": 4
+ },
+ "sweet-cherry": {
+  "latin": [
+   "Prunus avium"
+  ],
+  "common": [
+   "sweet cherry",
+   "s\u00f8dkirseb\u00e6r"
+  ],
+  "height": 7,
+  "width": 5
+ },
+ "sour-cherry": {
+  "latin": [
+   "Prunus cerasus"
+  ],
+  "common": [
+   "sour cherry",
+   "morel"
+  ],
+  "height": 4,
+  "width": 3.5
+ },
+ "poplar": {
+  "latin": [
+   "Populus"
+  ],
+  "common": [
+   "poplar",
+   "poppel"
+  ],
+  "height": 20,
+  "width": 6
+ },
+ "hybrid-larch": {
+  "latin": [
+   "Larix",
+   "Larix x marschlinsii",
+   "Larix decidua",
+   "Larix kaempferi"
+  ],
+  "common": [
+   "larch",
+   "l\u00e6rk"
+  ],
+  "height": 18,
+  "width": 6
+ },
+ "willow": {
+  "latin": [
+   "Salix viminalis",
+   "Salix"
+  ],
+  "common": [
+   "willow"
+  ],
+  "height": 5,
+  "width": 2.2
+ },
+ "hazel": {
+  "latin": [
+   "Corylus avellana",
+   "Corylus"
+  ],
+  "common": [
+   "hazel",
+   "hassel"
+  ],
+  "height": 5,
+  "width": 4
+ },
+ "elderberry": {
+  "latin": [
+   "Sambucus nigra",
+   "Sambucus"
+  ],
+  "common": [
+   "elder",
+   "hyld"
+  ],
+  "height": 4,
+  "width": 4
+ },
+ "serviceberry": {
+  "latin": [
+   "Amelanchier alnifolia",
+   "Amelanchier lamarckii",
+   "Amelanchier"
+  ],
+  "common": [
+   "serviceberry",
+   "saskatoon",
+   "b\u00e6rmispel"
+  ],
+  "height": 4,
+  "width": 3
+ },
+ "autumn-olive": {
+  "latin": [
+   "Elaeagnus umbellata",
+   "Elaeagnus"
+  ],
+  "common": [
+   "autumn olive",
+   "s\u00f8lvblad"
+  ],
+  "height": 4,
+  "width": 4.5
+ },
+ "sea-buckthorn": {
+  "latin": [
+   "Hippophae rhamnoides",
+   "Hippophae"
+  ],
+  "common": [
+   "sea buckthorn",
+   "havtorn"
+  ],
+  "height": 3.5,
+  "width": 2.5
+ },
+ "aronia": {
+  "latin": [
+   "Aronia melanocarpa",
+   "Aronia prunifolia",
+   "Aronia"
+  ],
+  "common": [
+   "aronia",
+   "chokeberr",
+   "surb\u00e6r"
+  ],
+  "height": 2,
+  "width": 1.8
+ },
+ "haskap": {
+  "latin": [
+   "Lonicera caerulea"
+  ],
+  "common": [
+   "haskap",
+   "honeyberry",
+   "bl\u00e5b\u00e6rgedeblad"
+  ],
+  "height": 1.5,
+  "width": 1.4
+ },
+ "blueberry": {
+  "latin": [
+   "Vaccinium corymbosum",
+   "Vaccinium"
+  ],
+  "common": [
+   "blueberry",
+   "bl\u00e5b\u00e6r"
+  ],
+  "height": 1.6,
+  "width": 1.4
+ },
+ "blackcurrant": {
+  "latin": [
+   "Ribes nigrum"
+  ],
+  "common": [
+   "blackcurrant",
+   "black currant",
+   "solb\u00e6r"
+  ],
+  "height": 1.5,
+  "width": 1.4
+ },
+ "redcurrant": {
+  "latin": [
+   "Ribes rubrum"
+  ],
+  "common": [
+   "redcurrant",
+   "red currant",
+   "ribs"
+  ],
+  "height": 1.5,
+  "width": 1.3
+ },
+ "gooseberry": {
+  "latin": [
+   "Ribes uva-crispa",
+   "Ribes"
+  ],
+  "common": [
+   "gooseberry",
+   "stikkelsb\u00e6r"
+  ],
+  "height": 1.2,
+  "width": 1.2
+ }
+}
