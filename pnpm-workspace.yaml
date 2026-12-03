@@ -26,8 +26,6 @@ minimumReleaseAge: 1440
 # "Bc is not defined" via _dispatchWorkerUpdate). Bump this when @maptiler/sdk does.
 overrides:
   maplibre-gl: 5.21.1
-  # deck.gl 9.3 uses luma.gl 9.3. @deck.gl/extensions accepts any @luma.gl/webgl 9.x,
-  # so a fresh resolve picks 9.4.x, which needs @luma.gl/core 9.4 and breaks the
-  # build ("isHTMLInCanvasSupported" is not exported). Keep webgl on 9.3 until
-  # deck.gl moves to luma.gl 9.4, then remove this line.
-  "@luma.gl/webgl": ~9.3.3
+  # deck.gl 9.4 uses luma.gl 9.4: keep @luma.gl/webgl on the same minor as @luma.gl/core
+  # (webgl 9.3 with core 9.4 broke the 3D tree models: "Cannot read properties of undefined").
+  "@luma.gl/webgl": ~9.4.2
