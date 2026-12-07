@@ -63,6 +63,7 @@ Cloud Run service that scales to zero, deployed by hand with the *Deploy model r
 Grove team only), with a bearer token; it also caps runs at 20 per person per day and 3 at once.
 
 **One-time setup (Kris, in the Google Cloud console):**
+Steps 3–7 are scripted: after steps 1–2, run `models/gcp-setup.sh <project-id>` in Google Cloud Shell; it prints the GitHub values for step 8.
 1. Create a project (e.g. `grove-models`) and link billing.
 2. **Billing → Budgets & alerts:** budget 300 kr/month on the project, alerts at 50 %, 80 % and 100 %.
    (Budgets alert; they don't stop spending. The max-instances limit is the hard cap: 3 instances
